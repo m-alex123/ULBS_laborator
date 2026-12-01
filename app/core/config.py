@@ -46,6 +46,7 @@ class Settings(BaseSettings):
 
     # External notification channels (optional)
     TELEGRAM_BOT_TOKEN: str | None = None
+    TELEGRAM_BOT_USERNAME: str | None = None
     SMTP_HOST: str | None = None
     SMTP_PORT: int = 587
     SMTP_USER: str | None = None

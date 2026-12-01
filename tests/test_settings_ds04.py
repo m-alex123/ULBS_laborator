@@ -97,3 +97,32 @@ def test_settings_updates_preferences_runs_safe_test_preview_and_lists_logs(
     )
     assert test_resp.status_code == 200
     assert "preview" in test_resp.text.lower() or "neconfigurat" in test_resp.text.lower()
+
+
+def test_settings_renders_telegram_onboarding_and_smtp_preview_notes(
+    client, monkeypatch
+) -> None:
+    test_client, _ = client
+    monkeypatch.setattr(settings, "SMTP_HOST", None)
+    monkeypatch.setattr(settings, "TELEGRAM_BOT_USERNAME", None)
+    _login_demo_user(test_client)
+
+    default_resp = test_client.get("/settings")
+    assert default_resp.status_code == 200
+    html = default_resp.text
+    assert "Pasul 1:" in html
+    assert "Pasul 2:" in html
+    assert "@myidbot" in html
+    assert "@raw_data_bot" in html
+    assert "/start" in html
+    assert "https://t.me/" not in html
+    assert "MOD PREVIEW / AUDIT" in html
+    assert "Telegram" in html
+
+    monkeypatch.setattr(settings, "TELEGRAM_BOT_USERNAME", "@PriceMonitorBot")
+    monkeypatch.setattr(settings, "SMTP_HOST", "smtp.example.com")
+    configured_resp = test_client.get("/settings")
+    assert configured_resp.status_code == 200
+    configured_html = configured_resp.text
+    assert 'href="https://t.me/PriceMonitorBot"' in configured_html
+    assert "MOD PREVIEW / AUDIT" not in configured_html

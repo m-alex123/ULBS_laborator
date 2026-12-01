@@ -1,9 +1,12 @@
+import re
+
 from fastapi import APIRouter, Depends, Form, Request
 from fastapi.responses import HTMLResponse
 from sqlalchemy import update
 from sqlalchemy.orm import Session
 
-from app.db.models import User, WatchlistItem
+from app.core.config import settings
+from app.db.models import NotificationLog, User, WatchlistItem
 from app.db.session import get_db
 from app.services.notification_service import (
     get_user_notification_logs,
@@ -18,6 +21,33 @@ from app.web.deps import (
 )
 
 router = APIRouter(tags=["settings"])
+_TELEGRAM_USERNAME_RE = re.compile(r"^[A-Za-z0-9_]{3,64}$")
+
+
+def _resolved_bot_username() -> str | None:
+    raw = (settings.TELEGRAM_BOT_USERNAME or "").strip().lstrip("@")
+    if raw and _TELEGRAM_USERNAME_RE.match(raw):
+        return raw
+    return None
+
+
+def _settings_context(
+    *,
+    user: User,
+    csrf_token: str,
+    logs: list[NotificationLog],
+    status_messages: list[str],
+    error: str | None,
+) -> dict[str, object]:
+    return {
+        "user": user,
+        "csrf_token": csrf_token,
+        "logs": logs,
+        "status_messages": status_messages,
+        "error": error,
+        "telegram_bot_username": _resolved_bot_username(),
+        "smtp_preview_mode": not bool(settings.SMTP_HOST and settings.SMTP_HOST.strip()),
+    }
 
 
 @router.get("/settings", response_class=HTMLResponse)
@@ -32,13 +62,13 @@ def settings_page(
     response = templates.TemplateResponse(
         request,
         "settings.html",
-        {
-            "user": current_user,
-            "csrf_token": csrf_token,
-            "logs": logs,
-            "status_messages": [],
-            "error": None,
-        },
+        _settings_context(
+            user=current_user,
+            csrf_token=csrf_token,
+            logs=logs,
+            status_messages=[],
+            error=None,
+        ),
     )
     ensure_csrf_cookie(request, response, csrf_token)
     return response
@@ -89,13 +119,13 @@ def update_notification_settings(
     response = templates.TemplateResponse(
         request,
         "settings.html",
-        {
-            "user": current_user,
-            "csrf_token": fresh_csrf,
-            "logs": logs,
-            "status_messages": status_messages,
-            "error": error,
-        },
+        _settings_context(
+            user=current_user,
+            csrf_token=fresh_csrf,
+            logs=logs,
+            status_messages=status_messages,
+            error=error,
+        ),
         status_code=400 if error else 200,
     )
     ensure_csrf_cookie(request, response, fresh_csrf)

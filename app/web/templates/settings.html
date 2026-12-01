@@ -40,6 +40,12 @@
             <span>Notificări Email (SMTP) către <strong class="font-mono">{{ user.email }}</strong></span>
           </label>
           <p class="pref-hint">Primești email automat când un produs din Watchlist ajunge sub pragul țintă.</p>
+          {% if smtp_preview_mode %}
+          <p class="pref-status-note">
+            <span class="role-pill">MOD PREVIEW / AUDIT</span>
+            <span>Credențialele SMTP live nu sunt configurate; alertele Email rulează în mod sigur de preview/audit fără erori SMTP externe, în timp ce Telegram trimite notificări push instantanee live.</span>
+          </p>
+          {% endif %}
         </div>
 
         <div class="pref-row">
@@ -48,7 +54,7 @@
             <span>Notificări Telegram Bot</span>
           </label>
           <p class="pref-hint">
-            Deschide botul PriceMonitor pe Telegram, trimite <code>/start</code>, apoi introdu Chat ID-ul numeric mai jos.
+            Primești notificări push instantanee pe Telegram când un produs din Watchlist ajunge sub pragul țintă.
           </p>
         </div>
 
@@ -62,6 +68,17 @@
             value="{{ user.telegram_chat_id or '' }}"
             placeholder="ex: 123456789"
           >
+          <div class="onboarding-helper-note" aria-label="Pași conectare Telegram">
+            <p class="onboarding-helper-title">Cum te conectezi în 2 pași:</p>
+            <ol class="onboarding-steps">
+              <li>
+                <strong>Pasul 1:</strong> Deschide botul PriceMonitor pe Telegram{% if telegram_bot_username %} (<a href="https://t.me/{{ telegram_bot_username }}" target="_blank" rel="noopener noreferrer">@{{ telegram_bot_username }}</a>){% endif %} și apasă <strong>Start</strong>.
+              </li>
+              <li>
+                <strong>Pasul 2:</strong> Trimite <code>/start</code> către <code>@myidbot</code> (sau <code>@raw_data_bot</code>) pe Telegram pentru a obține Chat ID-ul tău numeric, lipește-l mai sus și apasă <strong>Salvează preferințe</strong>.
+              </li>
+            </ol>
+          </div>
         </div>
 
         <div class="demo-btn-row">
