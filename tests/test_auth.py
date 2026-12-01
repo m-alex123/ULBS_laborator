@@ -195,3 +195,39 @@ def test_role_change_invalidates_stale_session_cookie(client) -> None:
     resp = test_client.get("/watchlist", follow_redirects=False)
     assert resp.status_code == 303
     assert resp.headers["location"] == "/login"
+
+
+def test_login_and_register_render_accessible_password_toggle(client) -> None:
+    test_client, _ = client
+
+    for path, input_id in (("/login", "password"), ("/register", "reg-password")):
+        resp = test_client.get(path)
+        assert resp.status_code == 200
+        html = resp.text
+        assert 'class="password-input-wrapper"' in html
+        assert f'id="{input_id}"' in html
+        assert 'class="password-toggle-btn"' in html
+        assert f'data-password-toggle="{input_id}"' in html
+        assert 'aria-label="Afișează parola"' in html
+        assert 'aria-pressed="false"' in html
+        assert "onclick=" not in html.lower()
+
+    js_resp = test_client.get("/static/js/p23.js")
+    assert js_resp.status_code == 200
+    assert "data-password-toggle" in js_resp.text
+    assert "Ascunde parola" in js_resp.text
+    assert "Afișează parola" in js_resp.text
+
+
+def test_guest_header_displays_register_next_to_login(client) -> None:
+    test_client, _ = client
+    resp = test_client.get("/catalog")
+    assert resp.status_code == 200
+    html = resp.text
+    login_idx = html.find('href="/login"')
+    register_idx = html.find('href="/register"')
+    assert login_idx != -1
+    assert register_idx != -1
+    assert login_idx < register_idx
+    assert "Autentificare" in html
+    assert "Înregistrare" in html

@@ -322,6 +322,7 @@ body {
   border-radius: var(--radius-sm);
   font-size: var(--text-xs);
   font-weight: var(--font-semibold);
+  text-decoration: none;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -921,6 +922,53 @@ body {
 .text-input:focus {
   border-color: var(--color-border-focus);
   background-color: var(--color-bg-surface);
+}
+
+.password-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.password-input-wrapper .text-input {
+  padding-right: 42px;
+}
+
+.password-toggle-btn {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition: color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.password-toggle-btn:hover {
+  color: var(--color-text-primary);
+  background-color: var(--color-bg-tertiary);
+}
+
+.password-toggle-btn:focus-visible {
+  outline-offset: 0;
+}
+
+.password-toggle-btn svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+
+.password-toggle-btn svg[hidden] {
+  display: none;
 }
 
 .demo-box {

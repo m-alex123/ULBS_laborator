@@ -72,5 +72,25 @@
         if (passEl) passEl.value = btn.dataset.demoPassword || '';
       });
     });
+
+    document.querySelectorAll('[data-password-toggle]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const targetId = btn.dataset.passwordToggle;
+        const input = targetId ? document.getElementById(targetId) : null;
+        if (!input) return;
+
+        const showPassword = input.type === 'password';
+        input.type = showPassword ? 'text' : 'password';
+        btn.setAttribute('aria-pressed', showPassword ? 'true' : 'false');
+        const label = showPassword ? 'Ascunde parola' : 'Afișează parola';
+        btn.setAttribute('aria-label', label);
+        btn.setAttribute('title', label);
+
+        const eyeOpen = btn.querySelector('.icon-eye');
+        const eyeOff = btn.querySelector('.icon-eye-off');
+        if (eyeOpen) eyeOpen.hidden = showPassword;
+        if (eyeOff) eyeOff.hidden = !showPassword;
+      });
+    });
   });
 })();

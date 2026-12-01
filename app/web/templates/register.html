@@ -35,16 +35,29 @@
 
       <div class="form-group">
         <label for="reg-password" class="input-label">Parolă (minim 12 caractere)</label>
-        <input
-          type="password"
-          id="reg-password"
-          name="password"
-          class="text-input"
-          placeholder="Minim 12 caractere"
-          minlength="12"
-          required
-          autocomplete="new-password"
-        >
+        <div class="password-input-wrapper">
+          <input
+            type="password"
+            id="reg-password"
+            name="password"
+            class="text-input"
+            placeholder="Minim 12 caractere"
+            minlength="12"
+            required
+            autocomplete="new-password"
+          >
+          <button
+            type="button"
+            class="password-toggle-btn"
+            data-password-toggle="reg-password"
+            aria-label="Afișează parola"
+            aria-pressed="false"
+            title="Afișează parola"
+          >
+            <svg class="icon-eye" aria-hidden="true"><use href="#icon-eye"/></svg>
+            <svg class="icon-eye-off" aria-hidden="true" hidden><use href="#icon-eye-off"/></svg>
+          </button>
+        </div>
       </div>
 
       <button type="submit" class="btn-market-primary" style="width: 100%; margin-top: var(--space-2);">
